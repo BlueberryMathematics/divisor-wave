@@ -1,6 +1,6 @@
 """
 plot_cli.py — Headless CLI wrapper for divisor wave plotting.
-Spawned by Electron; prints a single JSON line to stdout.
+Prints a single JSON line to stdout.
 
 Usage:
   python plot_cli.py --function 1 --normalize N --colormap 4

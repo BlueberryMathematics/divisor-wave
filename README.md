@@ -4,7 +4,7 @@
 
 [📄 Divisor Wave Product Analysis of Prime and Composite Numbers (new version — in active development)](https://github.com/BlueberryMathematics/divisor-wave/blob/master/latex-divisor-wave-paper/new/Divisor_Waves_and_their_Connection_to_the_Riemann_Hypothesis.pdf)
 
-An Electron + Next.js desktop app for generating 3D surface plots of infinite-product functions over the complex plane. The functions are motivated by a connection between divisor waves, prime number distribution, and the Riemann Hypothesis.
+A Python engine for generating 3D surface plots of infinite-product functions over the complex plane. The functions are motivated by a connection between divisor waves, prime number distribution, and the Riemann Hypothesis.
 
 ![Divisor Wave — Product of Product Rep. for Sin (Normalized, Jet colormap)](assets/divisor-wave-1.png)
 
@@ -41,15 +41,10 @@ The functions are rendered as 3D surfaces over the complex plane: the real axis 
 ```
 python-divisor-wave/        # matplotlib 3D renderer and function library
   special_functions.py      # all 32 infinite-product functions
-  plot_cli.py               # headless CLI, spawned by Electron
+  plot_cli.py               # headless plotting CLI
   divisor_wave_plotting.py  # original PyQt5 GUI (legacy)
 
-electron-divisor-wave/      # Electron shell + Next.js UI
-  pages/index.js            # full React UI
-  electron/main.js          # IPC bridge to Python CLI
-  electron/preload.js       # context-isolated API surface
-
-c-sharp-plotting/           # C# alternative plotter
+function-library/           # user-defined functions read by the engine
 latex-divisor-wave-paper/   # LaTeX paper: "Divisor Wave Product Analysis of Prime and Composite Numbers"
 plot-outputs/               # saved PNG renders (gitignored)
 ```
@@ -58,28 +53,18 @@ plot-outputs/               # saved PNG renders (gitignored)
 
 ## Running
 
-**Requirements:** Python 3, Node.js
+**Requirements:** Python 3
 
 ```bash
-# 1. Python dependencies (one-time)
 python -m venv venv
-venv\Scripts\activate        # Windows
-# source venv/bin/activate   # macOS / Linux
+source venv/bin/activate     # macOS / Linux
+# venv\Scripts\activate      # Windows
 pip install numpy matplotlib scipy mpmath
 
-# 2. Node dependencies (one-time)
-cd electron-divisor-wave
-npm install
-
-# 3. Launch
-npm run dev
+python python-divisor-wave/plot_cli.py --help
 ```
 
-The Electron window opens automatically once Next.js is ready on `http://localhost:3000`. Plots are saved as PNGs to `plot-outputs/`.
-
-### Headless CLI
-
-The Python backend can also be used directly:
+Render a plot:
 
 ```bash
 python python-divisor-wave/plot_cli.py \
@@ -87,12 +72,17 @@ python python-divisor-wave/plot_cli.py \
   --resolution 0.05 --xmin 2 --xmax 20 --ymin -5 --ymax 5 \
   --elev 30 --azim -45 --output ./plot-outputs
 # prints: {"success": true, "path": "...", "name": "..."}
+```
 
-# Auto-fit coefficients without rendering:
+Auto-fit coefficients without rendering:
+
+```bash
 python python-divisor-wave/plot_cli.py \
   --function 2 --normalize Y --auto-coeffs
-# prints: {"success": true, "m": 0.36, "beta": 0.147, ...}
+# prints: {"success": true, "m": ..., "beta": ..., ...}
 ```
+
+A new desktop app is in development in a separate repository.
 
 ---
 
@@ -171,31 +161,33 @@ Each function is scaled by two parameters:
 | **m** | Exponent applied to the whole product — controls vertical stretch. Smaller = flatter surface; larger = taller peaks. |
 | **β** | Lead amplitude coefficient inside each product term. |
 
-Each function ships with hand-tuned defaults. The **auto** button samples the function on a coarse grid, computes log-mean and log-variance, and fits `m` and `β` using a Lyapunov-derived heuristic:
+Each function ships with hand-tuned defaults. `--auto-coeffs` samples the function on a coarse grid, computes log-mean and log-variance, and fits `m` and `β` using a Lyapunov-derived heuristic:
 
 ```
 m_opt   = 1 / std(log|output|)
 beta_opt = exp(mean(log|output|) / N_avg)
 ```
 
-The **override** button lets you dial them in manually with sliders.
+`--m` and `--beta` override them manually.
 
 **Normalization** divides the product by $\Gamma(\text{result})$ before rendering, compressing large spikes and revealing finer structure.
 
 ---
 
-## Controls
+## Options
 
-| Control | Description |
-|---------|-------------|
-| Function | Select from 32 functions grouped by type |
-| Normalization | Raw or Normalized (÷Γ) |
-| Colormap | Prism · Jet · Plasma · Viridis · Magma |
-| Resolution | Grid step — smaller = finer & slower. ~80k points triggers a warning. |
-| Domain | X min/max (real axis), Y min/max (imaginary axis) |
-| View Angles | Elevation and azimuth for the 3D camera |
-| Coefficients | Per-function m and β, with auto-fit and manual override |
-| History | Last 20 renders shown as a strip at the bottom; click to reload |
+| Flag | Description |
+|------|-------------|
+| `--function` | Function number (see Functions above) |
+| `--normalize` | `N` raw or `Y` normalized (÷Γ) |
+| `--colormap` | `1` Prism · `2` Jet · `3` Plasma · `4` Viridis · `5` Magma |
+| `--resolution` | Grid step: smaller is finer and slower |
+| `--xmin` `--xmax` `--ymin` `--ymax` | Domain: real axis and imaginary axis |
+| `--elev` `--azim` | Elevation and azimuth for the 3D camera |
+| `--mode` | `3d` surface (default) or `2d` heatmap |
+| `--m` `--beta` | Coefficient overrides; `--auto-coeffs` fits them and exits |
+| `--col-normalize`, `--power-stretch` | Per-column normalization and a W^p stretch to bring out detail |
+| `--output` | Directory the PNG is written to |
 
 ---
 
