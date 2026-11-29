@@ -512,7 +512,7 @@ def _power_stretch(W, p):
 # ── Load user-defined functions from JSON ─────────────────────────────────
 def _load_user_functions():
     """
-    Read user_functions.json from the repo root, compile each LaTeX term
+    Read function-library/user_functions.json, compile each LaTeX term
     with LatexToNumpy, and register the result in _VECTORIZED / _DEFAULTS.
 
     Safe to call at import time — failures are silently skipped.
